@@ -121,7 +121,7 @@ Jei nuotraukoje yra viena etiketė, items turi turėti vieną elementą. Jei yra
   if (geminiResponse.status === 503 || geminiResponse.status === 429) {
     await new Promise((resolve) => setTimeout(resolve, 1500));
 
-    const fallbackEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const fallbackEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
     geminiResponse = await fetch(fallbackEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
