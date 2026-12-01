@@ -267,6 +267,7 @@ export default function AdminPage() {
         regular: Number(draft.regular.replace(",", ".")),
         promo: draft.promo.trim() ? Number(draft.promo.replace(",", ".")) : null,
         priceType: draft.priceType,
+        validUntil: validUntil || null,
       }))
       .filter((draft) => Number.isFinite(draft.regular));
 
@@ -291,10 +292,11 @@ export default function AdminPage() {
       return;
     }
 
-    setMessage({ type: "success", text: `Produktas „${name.trim()}“ sėkmingai pridėtas.` });
+    setMessage({ type: "success", text: `Išsaugota prekių: 1 („${name.trim()}“).` });
     setName("");
     setQuantity("");
     setBrand("");
+    setValidUntil("");
     setStoreDrafts((drafts) => drafts.map((draft) => ({ ...draft, regular: "", promo: "", priceType: "regular" })));
     await loadAdminData();
     setSaving(false);
@@ -489,7 +491,7 @@ export default function AdminPage() {
           action: "createProduct",
           password: adminPassword,
           product: { name: item.name, categoryId, quantity: item.quantity, unit: item.unit, brand: item.brand },
-          stores: [{ storeId, regular: item.regular_price, promo: item.promo_price, priceType }],
+          stores: [{ storeId, regular: item.regular_price, promo: item.promo_price, priceType, validUntil: validUntil || null }],
         }),
       });
       const result = await response.json().catch(() => ({ message: "Nepavyko apdoroti serverio atsakymo." })) as { message?: string };
@@ -502,6 +504,7 @@ export default function AdminPage() {
 
     setMessage({ type: "success", text: `Išsaugota pažymėtų prekių: ${selectedItems.length}.` });
     setScannedItems([]);
+    setValidUntil("");
     await loadAdminData();
     setSaving(false);
   }
@@ -588,6 +591,9 @@ export default function AdminPage() {
             </Field>
             <Field label="Gamintojas / prekės ženklas (nebūtina)">
               <input value={brand} onChange={(event) => setBrand(event.target.value)} placeholder="Pavyzdys" className="input sm:col-span-2" />
+            </Field>
+            <Field label="Kainų galiojimo pabaiga (nebūtina)">
+              <input type="date" value={validUntil} onChange={(event) => setValidUntil(event.target.value)} className="input" />
             </Field>
           </div>
 

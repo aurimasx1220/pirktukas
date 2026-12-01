@@ -347,7 +347,9 @@ function ProductCardView({
           {(expanded ? visibleOffers : visibleOffers.slice(0, 1)).map((offer, index) => {
             const current = effectivePrice(offer);
             const isCheapest = cheapest !== null && current === cheapest;
-            const showPromo = offer.promoPrice !== null && (offer.regularPrice === null || offer.promoPrice !== offer.regularPrice);
+            const showPromo = offer.promoPrice !== null
+              && current === offer.promoPrice
+              && (offer.regularPrice === null || offer.promoPrice !== offer.regularPrice);
             const perUnit = current === null ? null : unitPrice(current, product.quantity, product.unit);
 
             return (

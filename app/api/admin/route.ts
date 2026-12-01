@@ -19,6 +19,11 @@ function numberValue(value: unknown) {
   return null;
 }
 
+function optionalDate(value: unknown) {
+  const date = typeof value === "string" ? value.trim() : "";
+  return date || null;
+}
+
 export async function POST(request: Request) {
   let body: Row = {};
   try {
@@ -94,7 +99,7 @@ export async function POST(request: Request) {
 
       const promo = numberValue(store.promo);
       const priceType = typeof store.priceType === "string" ? store.priceType : "regular";
-      const validUntil = typeof store.validUntil === "string" ? store.validUntil : null;
+      const validUntil = optionalDate(store.validUntil);
 
       const storeProduct = await supabase.from("store_products").insert({
         product_id: productId,
@@ -131,8 +136,9 @@ export async function POST(request: Request) {
     const regular = numberValue(body.regular);
     const promo = numberValue(body.promo);
     const priceType = typeof body.priceType === "string" ? body.priceType : "regular";
-    const validUntil = typeof body.validUntil === "string" ? body.validUntil : null;
+    const validUntil = optionalDate(body.validUntil);
     const priceId = typeof body.priceId === "string" ? body.priceId : null;
+    const hasValidUntil = Object.prototype.hasOwnProperty.call(body, "validUntil");
 
     if (!productId || !storeId || regular === null || regular < 0) {
       return NextResponse.json({ message: "Neteisingi kainos duomenys" }, { status: 400 });
@@ -170,14 +176,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Nepavyko nustatyti parduotuvės produkto" }, { status: 500 });
     }
 
-    const payload = {
+    const payload: Row = {
       store_product_id: storeProductId,
       regular_price: regular,
       promo_price: promo,
       price_type: priceType,
       loyalty_only: priceType === "loyalty_card",
-      valid_until: validUntil,
     };
+    if (hasValidUntil || !priceId) payload.valid_until = validUntil;
 
     const result = priceId
       ? await supabase.from("prices").update(payload).eq("id", priceId)
